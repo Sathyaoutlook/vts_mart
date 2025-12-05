@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Product - VTS Mart{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-warning text-dark">
+                    <h2 class="mb-0"><i class="fas fa-edit"></i> Edit Product</h2>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- Current Status -->
+                    <div class="alert alert-secondary" role="alert">
+                        <strong>Current Status:</strong>
+                        {% if product.approval_status == 'approved' %}
+                            <span class="badge bg-success ms-2"><i class="fas fa-check"></i> Approved</span>
+                        {% elif product.approval_status == 'pending' %}
+                            <span class="badge bg-warning ms-2"><i class="fas fa-clock"></i> Pending Review</span>
+                        {% else %}
+                            <span class="badge bg-danger ms-2"><i class="fas fa-times"></i> Rejected</span>
+                            <p class="mt-2 mb-0"><small class="text-muted">Please make changes and resubmit for review.</small></p>
+                        {% endif %}
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Product Name -->
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag"></i> Product Name *
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control {% if form.name.errors %}is-invalid{% endif %}" 
+                                name="name" 
+                                value="{{ form.name.value|default:'' }}"
+                                placeholder="Enter product name"
+                                required
+                            >
+                            {% if form.name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.name.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                <i class="fas fa-align-left"></i> Description *
+                            </label>
+                            <textarea 
+                                class="form-control {% if form.description.errors %}is-invalid{% endif %}" 
+                                name="description" 
+                                rows="4"
+                                placeholder="Describe your product in detail"
+                                required
+                            >{{ form.description.value|default:'' }}</textarea>
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Price -->
+                        <div class="mb-3">
+                            <label for="{{ form.price.id_for_label }}" class="form-label">
+                                <i class="fas fa-rupee-sign"></i> Price (₹) *
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control {% if form.price.errors %}is-invalid{% endif %}" 
+                                name="price" 
+                                value="{{ form.price.value|default:'' }}"
+                                placeholder="0.00"
+                                step="0.01"
+                                required
+                            >
+                            {% if form.price.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.price.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Stock -->
+                        <div class="mb-3">
+                            <label for="{{ form.stock.id_for_label }}" class="form-label">
+                                <i class="fas fa-warehouse"></i> Stock Quantity *
+                            </label>
+                            <input 
+                                type="number" 
+                                class="form-control {% if form.stock.errors %}is-invalid{% endif %}" 
+                                name="stock" 
+                                value="{{ form.stock.value|default:'' }}"
+                                placeholder="0"
+                                min="0"
+                                required
+                            >
+                            {% if form.stock.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.stock.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Product Image -->
+                        <div class="mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">
+                                <i class="fas fa-image"></i> Product Image
+                            </label>
+                            
+                            <!-- Current Image -->
+                            {% if product.image %}
+                                <div class="mb-2">
+                                    <p class="small text-muted">Current Image:</p>
+                                    <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                                         style="max-width: 200px; border-radius: 8px; border: 1px solid #ddd;">
+                                </div>
+                            {% endif %}
+
+                            <input 
+                                type="file" 
+                                class="form-control {% if form.image.errors %}is-invalid{% endif %}" 
+                                name="image"
+                                accept="image/*"
+                            >
+                            <small class="form-text text-muted">
+                                Leave blank to keep current image. Maximum file size: 5MB.
+                            </small>
+                            {% if form.image.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.image.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                <i class="fas fa-list"></i> Category
+                            </label>
+                            {% if form.category %}
+                                {{ form.category }}
+                            {% else %}
+                                <input 
+                                    type="text" 
+                                    class="form-control" 
+                                    name="category"
+                                    placeholder="(Optional) Product category"
+                                    value="{{ product.category|default:'' }}"
+                                >
+                            {% endif %}
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> After updating, your product will be reviewed again if significant changes were made.
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'vendor_products' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-save"></i> Update Product
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+    }
+
+    .btn {
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-warning {
+        background: #ffc107;
+        border: none;
+        color: #000;
+    }
+
+    .btn-warning:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+    }
+</style>
+{% endblock %}

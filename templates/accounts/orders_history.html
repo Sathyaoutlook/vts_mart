@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block title %}Order History - VTS Mart{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <h1 class="mb-4"><i class="fas fa-history"></i> Order History</h1>
+
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <!-- Order ID -->
+                            <td>
+                                <code class="bg-light p-2">{{ order.order_number }}</code>
+                            </td>
+
+                            <!-- Date -->
+                            <td>
+                                {{ order.created_at|date:"M d, Y" }}
+                                <br>
+                                <small class="text-muted">{{ order.created_at|date:"H:i" }}</small>
+                            </td>
+
+                            <!-- Items Count -->
+                            <td>
+                                {{ order.orderitem_set.count }} item(s)
+                            </td>
+
+                            <!-- Total Amount -->
+                            <td>
+                                <strong class="text-success">{{ order.total_amount|inr }}</strong>
+                            </td>
+
+                            <!-- Status -->
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge bg-warning"><i class="fas fa-clock"></i> Pending</span>
+                                {% elif order.status == 'paid' %}
+                                    <span class="badge bg-success"><i class="fas fa-check"></i> Paid</span>
+                                {% elif order.status == 'processing' %}
+                                    <span class="badge bg-info"><i class="fas fa-cog"></i> Processing</span>
+                                {% elif order.status == 'shipped' %}
+                                    <span class="badge bg-primary"><i class="fas fa-truck"></i> Shipped</span>
+                                {% elif order.status == 'delivered' %}
+                                    <span class="badge bg-success"><i class="fas fa-check-circle"></i> Delivered</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge bg-danger"><i class="fas fa-times"></i> Cancelled</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Action -->
+                            <td>
+                                <a 
+                                    href="{% url 'order_summary' order.id %}" 
+                                    class="btn btn-sm btn-primary"
+                                >
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center" role="alert">
+            <h4><i class="fas fa-inbox"></i> No Orders Yet</h4>
+            <p>You haven't placed any orders yet. Start shopping now!</p>
+            <a href="{% url 'products_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag"></i> Browse Products
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .table {
+        border-collapse: collapse;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+
+    .table th {
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+
+    code {
+        font-size: 0.85rem;
+        border-radius: 4px;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 6px 10px;
+    }
+
+    .btn-sm {
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .table {
+            font-size: 0.9rem;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+    }
+</style>
+{% endblock %}

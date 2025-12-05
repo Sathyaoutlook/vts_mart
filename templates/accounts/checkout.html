@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block title %}Checkout - VTS Mart{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="mb-4"><i class="fas fa-credit-card"></i> Checkout</h1>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Shipping Address Form -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Shipping Address</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- Full Name -->
+                        <div class="mb-3">
+                            <label for="{{ form.shipping_name.id_for_label }}" class="form-label">Full Name *</label>
+                            {{ form.shipping_name }}
+                            {% if form.shipping_name.errors %}
+                                <div class="text-danger small">{{ form.shipping_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-3">
+                            <label for="{{ form.shipping_email.id_for_label }}" class="form-label">Email Address *</label>
+                            {{ form.shipping_email }}
+                            {% if form.shipping_email.errors %}
+                                <div class="text-danger small">{{ form.shipping_email.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-3">
+                            <label for="{{ form.shipping_phone.id_for_label }}" class="form-label">Phone Number *</label>
+                            {{ form.shipping_phone }}
+                            {% if form.shipping_phone.errors %}
+                                <div class="text-danger small">{{ form.shipping_phone.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-3">
+                            <label for="{{ form.shipping_address.id_for_label }}" class="form-label">Street Address *</label>
+                            {{ form.shipping_address }}
+                            {% if form.shipping_address.errors %}
+                                <div class="text-danger small">{{ form.shipping_address.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- City -->
+                        <div class="mb-3">
+                            <label for="{{ form.shipping_city.id_for_label }}" class="form-label">City *</label>
+                            {{ form.shipping_city }}
+                            {% if form.shipping_city.errors %}
+                                <div class="text-danger small">{{ form.shipping_city.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Postal Code -->
+                        <div class="mb-3">
+                            <label for="{{ form.shipping_postal_code.id_for_label }}" class="form-label">Postal Code *</label>
+                            {{ form.shipping_postal_code }}
+                            {% if form.shipping_postal_code.errors %}
+                                <div class="text-danger small">{{ form.shipping_postal_code.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'cart' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Cart
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Items -->
+                    <div class="mb-3">
+                        <h6 class="text-muted">Items in Order:</h6>
+                        {% for item in cart.cartitem_set.all %}
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                                <span>{{ item.get_total_price|inr }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <hr>
+
+                    <!-- Totals -->
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Subtotal:</span>
+                            <span>{{ cart.total_price|inr }}</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span>Shipping:</span>
+                            <span class="text-success">Free</span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>Tax:</span>
+                            <span>₹0.00</span>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total Amount:</strong>
+                        <strong class="h5">{{ cart.total_price|inr }}</strong>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="alert alert-success small" role="alert">
+                        <i class="fas fa-shield-alt"></i> Secure Checkout
+                    </div>
+
+                    <div class="d-flex justify-content-around text-center text-muted small">
+                        <div>
+                            <i class="fas fa-lock"></i>
+                            <div>SSL Secure</div>
+                        </div>
+                        <div>
+                            <i class="fas fa-truck"></i>
+                            <div>Free Shipping</div>
+                        </div>
+                        <div>
+                            <i class="fas fa-undo"></i>
+                            <div>Easy Returns</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        padding: 10px 12px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .btn {
+        border-radius: 6px;
+        font-weight: 600;
+        padding: 10px 20px;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+        .sticky-top {
+            position: static !important;
+            margin-top: 20px;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block title %}Order Confirmation - VTS Mart{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <!-- Success Message -->
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="fas fa-check-circle fa-3x me-3"></i>
+            <div>
+                <h4 class="alert-heading mb-0">Order Confirmed!</h4>
+                <p class="mb-0">Thank you for your purchase. Your order has been successfully placed.</p>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row">
+        <!-- Order Details -->
+        <div class="col-lg-8">
+            <!-- Order Header -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <strong>Order ID:</strong><br>
+                                <code class="bg-light p-2">{{ order.order_number }}</code>
+                            </p>
+                            <p class="mb-0">
+                                <strong>Order Date:</strong><br>
+                                {{ order.created_at|date:"M d, Y H:i" }}
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <strong>Payment Status:</strong><br>
+                                <span class="badge bg-success"><i class="fas fa-check-circle"></i> Paid</span>
+                            </p>
+                            <p class="mb-0">
+                                <strong>Payment ID:</strong><br>
+                                <small class="text-muted">{{ order.payment_id }}</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shipping Information -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-map-marker-alt"></i> Shipping Address</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>{{ order.shipping_name }}</strong></p>
+                    <p class="mb-1">{{ order.shipping_address }}</p>
+                    <p class="mb-1">{{ order.shipping_city }}, {{ order.shipping_postal_code }}</p>
+                    <p class="mb-1"><i class="fas fa-phone"></i> {{ order.shipping_phone }}</p>
+                    <p class="mb-0"><i class="fas fa-envelope"></i> {{ order.shipping_email }}</p>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="card mb-4 shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-box"></i> Items Ordered</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order_items %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ item.product.name }}</strong><br>
+                                        <small class="text-muted">SKU: {{ item.product.id }}</small>
+                                    </td>
+                                    <td>{{ item.price|inr }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td><strong>{{ item.get_total_price|inr }}</strong></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Order Tracking -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-truck"></i> Delivery Tracking</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <!-- Confirmed -->
+                        <div class="text-center">
+                            <div class="order-status confirmed">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h6>Confirmed</h6>
+                            <small>{{ order.created_at|date:"M d" }}</small>
+                        </div>
+
+                        <!-- Processing -->
+                        <div class="text-center">
+                            <div class="order-status {% if order.status != 'pending' %}active{% endif %}">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <h6>Processing</h6>
+                            <small>In Progress</small>
+                        </div>
+
+                        <!-- Shipped -->
+                        <div class="text-center">
+                            <div class="order-status {% if order.status == 'shipped' %}active{% endif %}">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <h6>Shipped</h6>
+                            <small>Pending</small>
+                        </div>
+
+                        <!-- Delivered -->
+                        <div class="text-center">
+                            <div class="order-status {% if order.status == 'delivered' %}active{% endif %}">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <h6>Delivered</h6>
+                            <small>Pending</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>{{ order.total_amount|inr }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span class="text-success">Free</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tax:</span>
+                        <span>₹0.00</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <strong>Total Paid:</strong>
+                        <strong class="h5">{{ order.total_amount|inr }}</strong>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <a href="{% url 'orders_history' %}" class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-history"></i> View All Orders
+                    </a>
+                    <a href="{% url 'products_list' %}" class="btn btn-primary w-100">
+                        <i class="fas fa-shopping-bag"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <!-- Confirmation Message -->
+            <div class="alert alert-info" role="alert">
+                <h6 class="alert-heading"><i class="fas fa-bell"></i> Confirmation Email</h6>
+                <small>A confirmation email has been sent to {{ order.shipping_email }}. Please check your inbox for order details and tracking information.</small>
+            </div>
+
+            <!-- Support -->
+            <div class="card border-0 bg-light">
+                <div class="card-body">
+                    <h6 class="card-title">Need Help?</h6>
+                    <p class="small text-muted mb-2">If you have any questions about your order, please contact our support team.</p>
+                    <a href="#" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="fas fa-headset"></i> Contact Support
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .order-status {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f0f0;
+        color: #999;
+        font-size: 24px;
+        margin: 0 auto 10px;
+        transition: all 0.3s ease;
+    }
+
+    .order-status.confirmed {
+        background: #d4edda;
+        color: #28a745;
+    }
+
+    .order-status.active {
+        background: #fff3cd;
+        color: #ff9800;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .btn {
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    code {
+        border-radius: 4px;
+        font-size: 0.9rem;
+    }
+
+    @media (max-width: 768px) {
+        .order-status {
+            width: 50px;
+            height: 50px;
+            font-size: 18px;
+        }
+
+        .d-flex.justify-content-between {
+            font-size: 0.9rem;
+        }
+    }
+</style>
+{% endblock %}

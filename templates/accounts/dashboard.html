@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}VTS Mart - Authentication Dashboard{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <!-- Background animation -->
+    <div class="network-background"></div>
+    
+    <div class="container-fluid">
+        <div class="row g-4">
+            <!-- Customer Zone -->
+            <div class="col-lg-6 col-md-12">
+                <div class="zone-card customer-zone">
+                    <div class="zone-header">
+                        <h2 class="zone-title">Customer Zone</h2>
+                    </div>
+                    
+                    <div class="zone-content">
+                        <div class="button-group">
+                            <a href="{% url 'customer_login' %}" class="btn btn-login btn-customer">
+                                <i class="fas fa-shopping-cart"></i> Customer Login
+                            </a>
+                        </div>
+                        
+                        <div class="button-group">
+                            <a href="{% url 'customer_register' %}" class="btn btn-register btn-customer-secondary">
+                                <i class="fas fa-user-plus"></i> Customer Register
+                                <i class="fas fa-check-circle ms-2"></i>
+                            </a>
+                        </div>
+                        
+                        <div class="forgot-password">
+                            <a href="#">Forgot Password?</a>
+                        </div>
+                        
+                        <div class="social-links">
+                            <a href="#" class="social-icon" title="Google">
+                                <i class="fab fa-google"></i>
+                            </a>
+                            <a href="#" class="social-icon" title="Apple">
+                                <i class="fab fa-apple"></i>
+                            </a>
+                            <a href="#" class="social-icon" title="Facebook">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vendor Zone -->
+            <div class="col-lg-6 col-md-12">
+                <div class="zone-card vendor-zone">
+                    <div class="zone-header">
+                        <h2 class="zone-title">Vendor Zone</h2>
+                    </div>
+                    
+                    <div class="zone-content">
+                        <div class="alert-pending">
+                            <div class="alert alert-info alert-custom" role="alert">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Application Pending:</strong> Your vendor application is under review. We'll notify you via email shortly.
+                            </div>
+                        </div>
+                        
+                        <div class="button-group">
+                            <a href="{% url 'vendor_login' %}" class="btn btn-login btn-vendor">
+                                <i class="fas fa-chart-bar"></i> Vendor Login
+                            </a>
+                        </div>
+                        
+                        <div class="button-group">
+                            <a href="{% url 'vendor_register' %}" class="btn btn-register btn-vendor">
+                                <i class="fas fa-briefcase"></i> Register as Vendor
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.network-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(0, 188, 212, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(103, 58, 183, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.network-background::before {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 15% 20%, rgba(0, 188, 212, 0.2) 1px, transparent 1px),
+        radial-gradient(circle at 85% 15%, rgba(103, 58, 183, 0.2) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(0, 188, 212, 0.15) 1px, transparent 1px),
+        radial-gradient(circle at 80% 80%, rgba(103, 58, 183, 0.15) 1px, transparent 1px),
+        radial-gradient(circle at 20% 80%, rgba(0, 188, 212, 0.15) 1px, transparent 1px);
+    background-size: 200px 200px, 250px 250px, 300px 300px, 350px 350px, 400px 400px;
+    opacity: 0.5;
+}
+
+.auth-container {
+    position: relative;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    overflow: hidden;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+}
+
+.auth-container .container-fluid {
+    max-width: 1000px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 15px;
+}
+
+.auth-container .row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zone-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.zone-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+}
+
+.customer-zone {
+    border: 2px solid rgba(100, 181, 246, 0.3);
+}
+
+.vendor-zone {
+    border: 2px solid rgba(103, 58, 183, 0.3);
+    background: rgba(33, 33, 33, 0.95);
+}
+
+.vendor-zone .zone-title {
+    color: #fff;
+}
+
+.vendor-zone .zone-content {
+    color: #fff;
+}
+
+.zone-header {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.zone-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.zone-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.button-group {
+    margin-bottom: 15px;
+}
+
+.btn-login {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-customer {
+    background: linear-gradient(135deg, #64B5F6 0%, #42A5F5 100%);
+    color: white;
+    box-shadow: 0 10px 25px rgba(66, 165, 245, 0.3);
+}
+
+.btn-customer:hover {
+    background: linear-gradient(135deg, #42A5F5 0%, #2196F3 100%);
+    box-shadow: 0 15px 35px rgba(33, 150, 243, 0.4);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-register {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-customer-secondary {
+    background: linear-gradient(135deg, #CE93D8 0%, #BA68C8 100%);
+    color: white;
+    box-shadow: 0 10px 25px rgba(186, 104, 200, 0.3);
+}
+
+.btn-customer-secondary:hover {
+    background: linear-gradient(135deg, #BA68C8 0%, #AB47BC 100%);
+    box-shadow: 0 15px 35px rgba(171, 71, 188, 0.4);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-vendor {
+    background: linear-gradient(135deg, #3949AB 0%, #283593 100%);
+    color: white;
+    box-shadow: 0 10px 25px rgba(41, 128, 185, 0.3);
+}
+
+.btn-vendor:hover {
+    background: linear-gradient(135deg, #283593 0%, #1A237E 100%);
+    box-shadow: 0 15px 35px rgba(26, 35, 126, 0.4);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.forgot-password {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.forgot-password a {
+    color: #666;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.3s ease;
+}
+
+.forgot-password a:hover {
+    color: #2196F3;
+    text-decoration: underline;
+}
+
+.social-links {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.social-icon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f5f5f5;
+    color: #666;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 18px;
+}
+
+.social-icon:hover {
+    background: #2196F3;
+    color: white;
+    transform: scale(1.1);
+}
+
+.alert-pending {
+    margin-bottom: 20px;
+}
+
+.alert-custom {
+    border-radius: 12px;
+    border: 1px solid rgba(0, 150, 255, 0.3);
+    background: rgba(0, 150, 255, 0.1);
+    color: #00a8ff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+}
+
+.alert-custom i {
+    font-size: 16px;
+}
+
+@media (max-width: 991px) {
+    .zone-card {
+        padding: 30px;
+        margin-bottom: 20px;
+        min-height: auto;
+    }
+    
+    .zone-title {
+        font-size: 24px;
+    }
+
+    .auth-container .container-fluid {
+        max-width: 100%;
+        padding: 0 15px;
+    }
+}
+
+@media (max-width: 768px) {
+    .auth-container {
+        min-height: auto;
+        padding: 30px 0;
+    }
+
+    .auth-container .container-fluid {
+        max-width: 100%;
+        padding: 0 15px;
+    }
+
+    .auth-container .row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .zone-card {
+        padding: 25px;
+        margin-bottom: 20px;
+        min-height: auto;
+    }
+    
+    .zone-title {
+        font-size: 20px;
+    }
+    
+    .btn-login,
+    .btn-register {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+    
+    .social-links {
+        gap: 10px;
+    }
+    
+    .social-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 576px) {
+    .zone-card {
+        padding: 18px;
+        margin-bottom: 15px;
+        min-height: auto;
+    }
+    
+    .zone-title {
+        font-size: 18px;
+    }
+    
+    .btn-login,
+    .btn-register {
+        padding: 11px 14px;
+        font-size: 13px;
+    }
+
+    .zone-content {
+        gap: 15px;
+    }
+
+    .button-group {
+        margin-bottom: 10px;
+    }
+
+    .zone-header {
+        margin-bottom: 20px;
+    }
+}
+</style>
+{% endblock %}
